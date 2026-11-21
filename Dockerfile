@@ -33,6 +33,8 @@ ENV TITLE="TrialYard" \
 
 RUN set -eux; \
     apt-get update; \
+    # The upgrade takes the security fixes published since the base image was built.
+    DEBIAN_FRONTEND=noninteractive apt-get upgrade -y; \
     DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
         git curl wget ca-certificates gnupg jq unzip xz-utils \
         build-essential pkg-config \
