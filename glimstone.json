@@ -1,0 +1,10 @@
+{
+  "targets": [
+    {
+      "name": "test bank page",
+      "mode": "npm",
+      "version": "4.9.2",
+      "package": "testbank/web/package.json"
+    }
+  ]
+}
