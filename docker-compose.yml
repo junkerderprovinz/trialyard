@@ -4,6 +4,11 @@
 #
 # Then open https://<this-host>:3001/ and accept the self-signed certificate
 # once. Right-click the desktop for a terminal, Firefox or Google Chrome.
+#
+# The test bank page is on http://<this-host>:8080/. A preview started with
+#   docker exec TrialYard testbank run <name> <image> [port]
+# answers at http://<name>.test.localhost/ on this machine, which browsers
+# resolve without any DNS.
 
 services:
   trialyard:
@@ -22,17 +27,28 @@ services:
       # still works, it just draws in software.
       NVIDIA_VISIBLE_DEVICES: "all"
       NVIDIA_DRIVER_CAPABILITIES: "compute,video,utility"
+      # Behind a proxy that ends TLS for a wildcard domain, set that domain
+      # and https here.
+      TESTBANK_DOMAIN: "test.localhost"
+      TESTBANK_SCHEME: "http"
+      TESTBANK_MAX_AGE: "48h"
 
     runtime: nvidia
 
+    # The test bank runs a Docker engine of its own, which needs this. Without
+    # it the desktop still runs, and the bank stays off.
+    privileged: true
+
     ports:
       - "3001:3001"   # the desktop, over HTTPS
+      - "8080:8080"   # the test bank page
+      - "80:80"       # the gate in front of the previews
       # - "3000:3000" # optional HTTP fallback
 
     volumes:
       # The only persistent mount, so the sandbox has no path to production
-      # data. GOPATH and the npm global prefix live in here, so a rebuild
-      # keeps them.
+      # data. GOPATH, the npm global prefix and the test bank's engine live
+      # in here, so a rebuild keeps them.
       - ./config:/config
 
     shm_size: "1gb"
@@ -40,7 +56,8 @@ services:
     deploy:
       resources:
         limits:
-          cpus: "4"
+          cpus: "6"
           memory: 6g
+          pids: 4096
 
     restart: unless-stopped

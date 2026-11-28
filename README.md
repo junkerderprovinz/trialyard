@@ -87,8 +87,9 @@ A trial yard is the walled ground a smith keeps beside the forge: the place wher
 
 - **A desktop that really draws.** A [Selkies](https://github.com/selkies-project/selkies) desktop in a browser tab, with a real Firefox and a real Google Chrome on it. Headful clicks, pointer lock and screenshots all work.
 - **A GPU and a toolchain.** An NVIDIA card through the nvidia runtime, plus Go, Node, Python, git, a C and C++ toolchain and Playwright's system dependencies.
-- **Always there.** It runs permanently on its own address on the LAN. Every test that needs a browser, a screen or a graphics card runs here, and only the thing under test gets a container of its own.
-- **Fenced in.** 4 CPUs and 6 GiB as a hard ceiling, and `/config` as its only mount, so it has no path to production data. `GOPATH` and the npm global prefix live in `/config` and survive a rebuild.
+- **Always there.** It runs permanently on its own address on the LAN. Every test that needs a browser, a screen or a graphics card runs here.
+- **A test bank for previews.** TrialYard runs a Docker engine of its own, and the thing under test runs in there instead of on the server. One command starts a preview at `https://<name>.test.bottich.lol/`, a page on port 8080 shows them all, and a reaper clears out whatever is older than 48 hours and not kept.
+- **Fenced in.** 6 CPUs and 6 GiB as a hard ceiling for the desktop and every preview together, and `/config` as its only mount, so it has no path to production data. `GOPATH`, the npm global prefix and the test bank's engine live in `/config` and survive a rebuild.
 
 <br>
 
@@ -100,7 +101,7 @@ The compose button at the top downloads a ready file. Start it with:
 docker compose up -d
 ```
 
-Then open `https://<this-host>:3001/` and accept the self-signed certificate once. Right-click the desktop for a terminal, Firefox or Google Chrome. Without an NVIDIA card, drop the `runtime` line and the two `NVIDIA_` variables from the file, and the desktop draws in software.
+Then open `https://<this-host>:3001/` for the desktop and accept the self-signed certificate once. The test bank page is on `http://<this-host>:8080/`. Right-click the desktop for a terminal, Firefox or Google Chrome. Without an NVIDIA card, drop the `runtime` line and the two `NVIDIA_` variables from the file, and the desktop draws in software.
 
 On Unraid, create and rebuild the container through its template, [`templates/trialyard.xml`](templates/trialyard.xml), and never by a raw `docker run`. Unraid only manages a container it created itself; anything else shows up as an orphan it refuses to edit. Copy the template to `/boot/config/plugins/dockerMan/templates-user/my-TrialYard.xml` and rebuild:
 
@@ -113,6 +114,22 @@ The image is `ghcr.io/junkerderprovinz/trialyard:latest`. To build it yourself:
 ```sh
 docker build -t ghcr.io/junkerderprovinz/trialyard:latest .
 ```
+
+**The test bank.** It needs the container privileged, which the template and the compose file already set, and `/config` on a pool path such as `/mnt/cache/appdata/trialyard`, because Docker cannot use overlay2 on `/mnt/user`. A wildcard host for `*.test.bottich.lol` in Nginx Proxy Manager forwards to TrialYard's port 80 and ends TLS there. A preview then takes one command on the server:
+
+```sh
+docker exec TrialYard testbank run demo traefik/whoami 80
+```
+
+It prints the address, `https://demo.test.bottich.lol/`. Without a port it takes the lowest one the image exposes. Running the same name again replaces the preview under the same address, and options after `--` go to `docker run`, such as `-- -e KEY=value`. `testbank ls`, `rm`, `restart`, `keep` and `unkeep` do the rest. A branch build goes straight into the bank's engine:
+
+```sh
+git archive HEAD | docker exec -i TrialYard docker build -t myapp:branch -
+```
+
+The test bank page on port 8080, also at `https://testbank.test.bottich.lol/`, lists every preview with its link, its age and the time left, and keeps, restarts or removes it. It has no sign-in, so it belongs on the LAN. The reaper looks every 15 minutes and removes every container, image and volume older than 48 hours, unless it was kept on the page, with `testbank keep`, or started with `--keep`. Each removal lands in `/config/testbank.log`, and `TESTBANK_MAX_AGE` sets another lifetime.
+
+To check an image before it ships, `bash scripts/smoke-test.sh <image>` starts it on a Docker host and runs a preview through the gate, the page and the reaper.
 
 <br>
 

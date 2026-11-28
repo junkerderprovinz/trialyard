@@ -51,8 +51,43 @@ jobs:
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           echo "sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/$tag" --jq .sha)" >> "$GITHUB_OUTPUT"
 
-  build:
+  # The image is only built from a test bank whose tests pass.
+  test:
+    name: Test bank tests
     needs: release
+    if: ${{ !failure() && !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ needs.release.outputs.tag }}
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        with:
+          go-version-file: testbank/go.mod
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: 24
+
+      - name: gofmt, go vet, go test
+        working-directory: testbank
+        run: |
+          unformatted=$(gofmt -l .)
+          [ -z "${unformatted}" ] || { echo "::error::gofmt wants to change: ${unformatted}"; exit 1; }
+          go vet ./...
+          go test -race -count=1 ./...
+
+      - name: Type-check and build the page
+        working-directory: testbank/web
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+
+  build:
+    needs: [release, test]
     if: ${{ !failure() && !cancelled() }}
     name: Build and publish (amd64)
     runs-on: ubuntu-latest
