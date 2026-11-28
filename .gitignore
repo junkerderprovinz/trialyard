@@ -1,2 +1,5 @@
 .playwright-mcp/
 *.tgz
+testbank/web/node_modules/
+testbank/web/dist/*
+!testbank/web/dist/.gitkeep

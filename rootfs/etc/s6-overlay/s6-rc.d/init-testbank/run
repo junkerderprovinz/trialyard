@@ -1,0 +1,54 @@
+#!/usr/bin/with-contenv bash
+# shellcheck shell=bash
+# Prepares the test bank: a Docker engine of its own, the gate in front of it
+# and the reaper. All three need --privileged; without it the desktop runs
+# alone and the log says why.
+set -e
+
+log() { echo "[init-testbank] $*"; }
+
+rm -f /run/testbank.enabled
+
+# CAP_SYS_ADMIN is bit 21, and only a privileged container also gets a
+# writable cgroup tree.
+cap_eff=$(awk '/^CapEff/ {print $2}' /proc/self/status)
+if ! (( (16#${cap_eff} >> 21) & 1 )) || [[ ! -w /sys/fs/cgroup ]]; then
+    log "WARNING: the test bank needs --privileged, so this container runs the desktop alone"
+    exit 0
+fi
+
+mkdir -p /config/docker /config/testbank
+
+# overlay2 cannot sit on FUSE, and Docker then falls back to vfs, which copies
+# every layer in full.
+case "$(stat -f -c %T /config/docker)" in
+    fuse*)
+        log "WARNING: /config is on FUSE (an Unraid /mnt/user path?). Docker will use the slow vfs driver; map /config to a pool path such as /mnt/cache/appdata/trialyard"
+        ;;
+esac
+
+# On cgroup v2 the inner engine can only create its own groups once no process
+# sits in the root group, so everything moves to a child first. That root has
+# to be this container's own namespace and not the host's.
+if [[ -f /sys/fs/cgroup/cgroup.controllers ]]; then
+    if [[ "$(cat /proc/1/cgroup)" == "0::/" ]]; then
+        mkdir -p /sys/fs/cgroup/init
+        xargs -rn1 < /sys/fs/cgroup/cgroup.procs > /sys/fs/cgroup/init/cgroup.procs 2>/dev/null || :
+        if ! sed -e 's/ / +/g' -e 's/^/+/' < /sys/fs/cgroup/cgroup.controllers \
+            > /sys/fs/cgroup/cgroup.subtree_control; then
+            log "WARNING: could not hand the cgroup controllers on, so previews may run without limits"
+        fi
+    else
+        log "WARNING: this container shares the host's cgroup namespace; start it with --cgroupns=private for the test bank"
+        exit 0
+    fi
+fi
+
+# The desktop user may use the engine from a terminal too.
+if getent group docker >/dev/null; then
+    usermod -aG docker abc
+fi
+
+touch /run/testbank.enabled
+log "test bank on: previews at <name>.${TESTBANK_DOMAIN}, removed after ${TESTBANK_MAX_AGE} unless kept"
+exit 0

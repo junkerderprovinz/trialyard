@@ -1,0 +1,7 @@
+#!/usr/bin/with-contenv bash
+# shellcheck shell=bash
+# The test bank's own Docker engine. Its data lives in /config/docker, so the
+# previews survive an image update.
+[[ -e /run/testbank.enabled ]] || exec sleep infinity
+
+exec dockerd --config-file /etc/docker/daemon.json

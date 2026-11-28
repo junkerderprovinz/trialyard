@@ -35,6 +35,11 @@ NC='\033[0m'
 if [[ "${ready}" -eq 1 ]]; then
     echo -e "  ${GREEN}✓ TRIALYARD IS READY${NC} - Open the WebUI via HTTPS on port ${CUSTOM_HTTPS_PORT:-3001}"
     echo "    GPU: ${gpu}"
+    if [[ -e /run/testbank.enabled ]]; then
+        echo "    Test bank: page on port ${TESTBANK_UI_PORT:-8080}, previews at <name>.${TESTBANK_DOMAIN} through port 80"
+    else
+        echo "    Test bank: off, it needs --privileged"
+    fi
 else
     echo -e "  ${RED}✗ TRIALYARD DID NOT BECOME READY${NC} - The WebUI never answered within 5 minutes, check the log above"
 fi

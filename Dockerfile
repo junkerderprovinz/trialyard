@@ -14,6 +14,23 @@
 # handbrake ship, and to a digest, because a builder that already holds an older
 # ubunturesolute would otherwise keep using it.
 ARG BASE_TAG=ubunturesolute@sha256:c4973383c264703f5e4f96508b661065df4d32986b37b3ebb3ed25b8660eae67
+# The test bank's page and CLI are built apart and only the binary reaches the
+# image, so neither Node's build tree nor Go's module cache ends up in it.
+FROM --platform=$BUILDPLATFORM node:24.22.3-slim@sha256:873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530 AS testbank-web
+WORKDIR /src/web
+COPY testbank/web/package.json testbank/web/package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY testbank/web/ ./
+RUN npm run build
+
+FROM --platform=$BUILDPLATFORM golang:1.27@sha256:5f1b98fa02fe396ebce2a0227a0e08309e11792915b9dd2e1f71053d7e7e6666 AS testbank
+ARG TARGETOS TARGETARCH
+WORKDIR /src
+COPY testbank/ ./
+COPY --from=testbank-web /src/web/dist web/dist
+RUN CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH \
+    go build -trimpath -ldflags="-s -w" -o /out/testbank .
+
 FROM ghcr.io/linuxserver/baseimage-selkies:${BASE_TAG}
 
 LABEL maintainer="junkerderprovinz"
@@ -132,6 +149,39 @@ RUN set -eux; \
     apt-get clean; \
     rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
 
+# The test bank: a Docker engine of its own for the previews sessions start,
+# Traefik as the gate in front of them, and the testbank CLI with the reaper
+# and the page. It only starts with --privileged. The engine itself comes with
+# the base, which uses it for a Docker-in-Docker mode of its own. The build
+# fails here if the base ever drops it.
+RUN dockerd --version && docker buildx version && docker compose version
+
+# renovate: datasource=github-releases depName=traefik/traefik
+ARG TRAEFIK_VERSION=v3.7.20
+RUN set -eux; \
+    arch="$(dpkg --print-architecture)"; \
+    tarball="traefik_${TRAEFIK_VERSION}_linux_${arch}.tar.gz"; \
+    url="https://github.com/traefik/traefik/releases/download/${TRAEFIK_VERSION}"; \
+    curl -fsSL -o "/tmp/${tarball}" "${url}/${tarball}"; \
+    curl -fsSL "${url}/traefik_${TRAEFIK_VERSION}_checksums.txt" | grep " ${tarball}\$" > /tmp/traefik.sha256; \
+    (cd /tmp && sha256sum -c traefik.sha256); \
+    tar -C /usr/local/bin -xzf "/tmp/${tarball}" traefik; \
+    rm -f "/tmp/${tarball}" /tmp/traefik.sha256; \
+    traefik version
+
+COPY --from=testbank /out/testbank /usr/local/bin/testbank
+
+# Previews answer at <name>.${TESTBANK_DOMAIN}. A local run reaches
+# *.localhost without any DNS, the Unraid template sets the real domain.
+# START_DOCKER=false keeps the base's own engine off: it would keep its data
+# outside /config and fight the bank's engine for the socket. s6 gets the time
+# dockerd needs to stop the previews before it is killed.
+ENV START_DOCKER="false" \
+    TESTBANK_DOMAIN="test.localhost" \
+    TESTBANK_MAX_AGE="48h" \
+    TESTBANK_UI_PORT="8080" \
+    S6_SERVICES_GRACETIME="8000"
+
 # The base serves the web client without a cache header, so browsers keep the
 # page for days and show a black "connecting" screen while the container is
 # stopped. no-cache makes every load ask the container first.
@@ -155,7 +205,7 @@ RUN chmod +x \
     /usr/local/bin/print-banner.sh \
     /usr/local/bin/chrome-launch \
     /etc/s6-overlay/s6-rc.d/init-trialyard/run \
-    /etc/s6-overlay/s6-rc.d/svc-trialyard-ready/run \
+    /etc/s6-overlay/s6-rc.d/svc-trialyard-ready/run     /etc/s6-overlay/s6-rc.d/init-testbank/run     /etc/s6-overlay/s6-rc.d/svc-dockerd/run     /etc/s6-overlay/s6-rc.d/svc-testbank-gate/run     /etc/s6-overlay/s6-rc.d/svc-testbank-reaper/run     /etc/s6-overlay/s6-rc.d/svc-testbank-ui/run \
     /defaults/autostart \
     /defaults/startwm.sh
 

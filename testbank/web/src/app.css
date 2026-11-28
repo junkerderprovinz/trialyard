@@ -1,0 +1,29 @@
+.bank {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  max-width: 68rem;
+  margin: 0 auto;
+  padding: 2rem 1rem 4rem;
+}
+.bank-head { display: flex; align-items: center; gap: 1rem; }
+.bank-head h1 { margin: 0; font-size: 1.6rem; font-weight: 600; }
+.bank-mark { width: 3rem; height: 3rem; flex: none; }
+.bank-lead { margin: .35rem 0 0; color: var(--carbon-text-sub); line-height: 1.5; }
+.bank-lead code, .bank-log { font-family: ui-monospace, "Cascadia Code", Menlo, Consolas, monospace; }
+.bank-rows { display: flex; flex-direction: column; gap: .25rem; }
+.bank-rows .glim-list-row-meta { overflow-wrap: anywhere; }
+.bank-rows .glim-list-row-actions { flex-wrap: wrap; }
+.bank-log {
+  margin: 0;
+  max-height: 22rem;
+  overflow: auto;
+  font-size: .82rem;
+  line-height: 1.55;
+  color: var(--carbon-text-sub);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.bank-quiet { margin: 0; color: var(--carbon-text-muted); }
+.bank, .bank * { user-select: text; }
+.bank button, .bank a.glim-btn { user-select: none; }

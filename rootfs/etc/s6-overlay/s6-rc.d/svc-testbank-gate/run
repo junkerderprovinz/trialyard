@@ -1,0 +1,36 @@
+#!/usr/bin/with-contenv bash
+# shellcheck shell=bash
+# The gate on port 80 sends <name>.<domain> to the preview labelled with that
+# name, and testbank.<domain> to the bank's own page. TLS ends at the reverse
+# proxy in front, so the gate speaks plain HTTP.
+[[ -e /run/testbank.enabled ]] || exec sleep infinity
+
+domain="${TESTBANK_DOMAIN:-test.localhost}"
+mkdir -p /run/traefik
+cat > /run/traefik/testbank.yml <<EOF
+http:
+  routers:
+    testbank:
+      rule: Host(\`testbank.${domain}\`)
+      entryPoints: [web]
+      service: testbank
+  services:
+    testbank:
+      loadBalancer:
+        servers:
+          - url: http://127.0.0.1:${TESTBANK_UI_PORT:-8080}
+EOF
+
+# The proxy in front says https in X-Forwarded-Proto. Trusting it lets a
+# preview build its own links with the right scheme.
+exec traefik \
+    --global.checknewversion=false \
+    --global.sendanonymoususage=false \
+    --log.level=WARN \
+    --entrypoints.web.address=:80 \
+    --entrypoints.web.forwardedheaders.insecure=true \
+    --providers.docker.endpoint=unix:///var/run/docker.sock \
+    --providers.docker.exposedbydefault=false \
+    --providers.docker.network=testbank \
+    "--providers.docker.defaultrule=Host(\`{{ index .Labels \"trialyard.name\" }}.${domain}\`)" \
+    --providers.file.filename=/run/traefik/testbank.yml
