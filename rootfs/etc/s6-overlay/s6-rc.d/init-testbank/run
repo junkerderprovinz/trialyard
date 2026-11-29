@@ -44,6 +44,28 @@ if [[ -f /sys/fs/cgroup/cgroup.controllers ]]; then
     fi
 fi
 
+# An ipvlan network, Unraid's default, hands replies to this container past its
+# PREROUTING hook, where conntrack would undo the inner engine's masquerade, so
+# previews would never hear back from the internet. A second, bridged network
+# takes their traffic out instead, while the desktop and the gate keep the
+# ipvlan address.
+lan=$(ip -4 route show default | awk '{print $5; exit}')
+egress=$(ip -o link show type veth | awk -F': ' '{sub(/@.*/, "", $2); print $2}' | grep '^eth' | grep -vx "${lan}" | head -n 1 || :)
+net=""
+[[ -z "${egress}" ]] || net=$(ip -4 route show dev "${egress}" proto kernel | awk '{split($1, a, "/"); print a[1]; exit}')
+if [[ -n "${net}" ]]; then
+    gw="${net%.*}.$(( ${net##*.} + 1 ))"
+    ip route replace default via "${gw}" dev "${egress}" table 87
+    # The gate talks to previews from the bridges' own addresses, which the
+    # rule below also matches, so traffic between them stays on the main table.
+    ip route replace throw 10.212.0.0/15 table 87
+    ip rule del priority 87 2>/dev/null || :
+    ip rule add from 10.212.0.0/15 lookup 87 priority 87
+    log "previews reach the internet through ${egress} (gateway ${gw})"
+elif ip -d link show "${lan}" | grep -q ipvlan; then
+    log "WARNING: ${lan} is an ipvlan network, which drops the replies to previews; attach a bridge network as well to give them internet access (see the README)"
+fi
+
 # The desktop user may use the engine from a terminal too.
 if getent group docker >/dev/null; then
     usermod -aG docker abc
