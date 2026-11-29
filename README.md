@@ -9,7 +9,7 @@
   <a href="https://github.com/junkerderprovinz/trialyard/actions/workflows/build.yml"><img src="https://img.shields.io/github/actions/workflow/status/junkerderprovinz/trialyard/build.yml?branch=main&label=Build&style=for-the-badge&logo=githubactions&logoColor=white" alt="Build" height="36"></a>&nbsp;
   <a href="https://github.com/selkies-project/selkies"><img src="https://img.shields.io/badge/Selkies-2.0-393939?style=for-the-badge" alt="Selkies" height="36"></a>&nbsp;
   <a href="https://www.nvidia.com"><img src="https://img.shields.io/badge/GPU-NVIDIA-76b900?style=for-the-badge&logo=nvidia&logoColor=white" alt="NVIDIA GPU" height="36"></a>&nbsp;
-  <a href="templates/trialyard.xml"><img src="https://img.shields.io/badge/Unraid-Template-f15a2c?style=for-the-badge&logo=unraid&logoColor=white" alt="Unraid Template" height="36"></a>&nbsp;
+  <a href="https://ca.unraid.net/apps?q=trialyard"><img src="https://img.shields.io/badge/Unraid-Template-f15a2c?style=for-the-badge&logo=unraid&logoColor=white" alt="Unraid Template" height="36"></a>&nbsp;
   <a href="https://github.com/junkerderprovinz/trialyard/releases/latest"><img src="https://img.shields.io/github/v/release/junkerderprovinz/trialyard?style=for-the-badge&logo=github&logoColor=white&label=Release" alt="Release" height="36"></a>&nbsp;
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-AGPL--3.0-blue?style=for-the-badge&logo=gnu&logoColor=white" alt="License: AGPL-3.0" height="36"></a>
 </p>
@@ -17,7 +17,7 @@
 <br>
 
 <p align="center">
-  A permanent GPU-accelerated desktop that exists to be tested in, so no experiment ever needs a production container or the host.
+  Swing the blade here first: a standing desktop with Firefox and Chrome, and a test bank that runs your previews and clears them out after 48 hours.
 </p>
 
 <br>
@@ -113,11 +113,7 @@ docker compose up -d
 
 Then open `https://<this-host>:3001/` for the desktop and accept the self-signed certificate once. The test bank page is on `http://<this-host>:8080/`. Right-click the desktop for a terminal, Firefox or Google Chrome. Without an NVIDIA card, drop the `runtime` line and the two `NVIDIA_` variables from the file, and the desktop draws in software.
 
-On Unraid, create and rebuild the container through its template, [`templates/trialyard.xml`](templates/trialyard.xml), and never by a raw `docker run`. Unraid only manages a container it created itself; anything else shows up as an orphan it refuses to edit. Copy the template to `/boot/config/plugins/dockerMan/templates-user/my-TrialYard.xml` and rebuild:
-
-```sh
-php /usr/local/emhttp/plugins/dynamix.docker.manager/scripts/rebuild_container TrialYard
-```
+On Unraid, install TrialYard from [Community Applications](https://ca.unraid.net/apps?q=trialyard). Keep `/config` on a pool path and Privileged on, since the test bank needs both. The gate answers on port 8081 there, because Unraid's own web interface holds port 80.
 
 The image is `ghcr.io/junkerderprovinz/trialyard:latest`. To build it yourself:
 
