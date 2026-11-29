@@ -129,14 +129,14 @@ git archive HEAD | docker exec -i TrialYard docker build -t myapp:branch -
 
 The test bank page on port 8080, also at `https://testbank.test.bottich.lol/`, lists every preview with its link, its age and the time left, and keeps, restarts or removes it. It has no sign-in, so it belongs on the LAN. The reaper looks every 15 minutes and removes every container, image and volume older than 48 hours, unless it was kept on the page, with `testbank keep`, or started with `--keep`. Each removal lands in `/config/testbank.log`, and `TESTBANK_MAX_AGE` sets another lifetime.
 
-**Internet for previews on an ipvlan network.** Unraid's custom networks such as `br0` use ipvlan, and on ipvlan the answers to a preview's outgoing connections get lost, so `apt-get` or `npm install` inside the bank time out. Give TrialYard a second, bridged network for that traffic, while the desktop and the gate keep their own address. Create the network once on the server, then add it to the template's Extra Parameters:
+**Internet for previews on an ipvlan network.** Unraid's custom networks such as `br0` use ipvlan, and on ipvlan the answers to a preview's outgoing connections get lost, so `apt-get` or `npm install` inside the bank time out. Give TrialYard a second, bridged network for that traffic, while the desktop and the gate keep their own address. Create the network once on the server, then add both networks to the template's Extra Parameters, the custom one first. Unraid leaves out its own network option as soon as Extra Parameters name a network, so `br0` (or whichever custom network TrialYard is on) has to be there too:
 
 ```sh
 docker network create trialyard-egress
 ```
 
 ```text
---network=name=trialyard-egress,gw-priority=-1
+--network=br0 --network=name=trialyard-egress,gw-priority=-1
 ```
 
 The log then says `previews reach the internet through eth1`.

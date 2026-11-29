@@ -52,8 +52,9 @@
     Privileged on, and without it the desktop runs alone.&#13;
     On a custom network such as br0 (ipvlan), previews only reach the&#13;
     internet through a second network: run docker network create&#13;
-    trialyard-egress once and add --network=name=trialyard-egress,gw-priority=-1&#13;
-    to Extra Parameters.&#13;
+    trialyard-egress once and add both networks to Extra Parameters, the&#13;
+    custom one first, for example&#13;
+    --network=br0 --network=name=trialyard-egress,gw-priority=-1&#13;
     &#13;
     The desktop opens via HTTPS on port 3001 (self-signed cert, accept it once).&#13;
     Auth: leave "WebUI Username" and "Password" empty to run without login.&#13;
