@@ -3,7 +3,7 @@
     {
       "name": "test bank page",
       "mode": "npm",
-      "version": "4.9.2",
+      "version": "5.0.0",
       "package": "testbank/web/package.json"
     }
   ]
