@@ -40,8 +40,18 @@
   <picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/sections/group-server-dark.svg"><img src=".github/assets/sections/group-server.svg" alt="Server" width="100%"></picture>
 </p>
 <p align="center">
-  <a href="https://github.com/junkerderprovinz/trialyard/releases/latest/download/docker-compose.yml"><img src="https://raw.githubusercontent.com/junkerderprovinz/trialyard/main/.github/assets/download-buttons/buttons.svg?v=0055f9ed228e#svgView(viewBox(-23.082,-20.153,888.064,285.606))" alt="Download the docker-compose file" width="168.773" height="54.278"></a>
-  <a href="https://github.com/junkerderprovinz/trialyard/archive/refs/heads/main.zip"><img src="https://raw.githubusercontent.com/junkerderprovinz/trialyard/main/.github/assets/download-buttons/buttons.svg?v=0055f9ed228e#svgView(viewBox(890.918,-20.153,888.064,285.606))" alt="Download the source archive" width="168.773" height="54.278"></a>
+  <a href="https://ca.unraid.net/apps?q=trialyard"><img src="https://raw.githubusercontent.com/junkerderprovinz/trialyard/main/.github/assets/download-buttons/buttons.svg?v=07f8d032ef98#svgView(viewBox(-23.082,-20.153,888.064,285.606))" alt="Install from Unraid&#x27;s Community Applications" width="168.773" height="54.278"></a>
+  <a href="https://mos-official.net/apps.html?search=TrialYard"><img src="https://raw.githubusercontent.com/junkerderprovinz/trialyard/main/.github/assets/download-buttons/buttons.svg?v=07f8d032ef98#svgView(viewBox(890.918,-20.153,888.064,285.606))" alt="Install from the MOS Hub" width="168.773" height="54.278"></a>
+  <a href="https://github.com/junkerderprovinz/zimaos-apps#install"><img src="https://raw.githubusercontent.com/junkerderprovinz/trialyard/main/.github/assets/download-buttons/buttons.svg?v=07f8d032ef98#svgView(viewBox(1804.918,-20.153,888.064,285.606))" alt="Install from the ZimaOS and CasaOS store" width="168.773" height="54.278"></a>
+  <a href="https://github.com/junkerderprovinz/umbrel-apps#install"><img src="https://raw.githubusercontent.com/junkerderprovinz/trialyard/main/.github/assets/download-buttons/buttons.svg?v=07f8d032ef98#svgView(viewBox(2718.918,-20.153,888.064,285.606))" alt="Install from the umbrelOS community app store" width="168.773" height="54.278"></a>
+  <br>
+  <a href="https://github.com/junkerderprovinz/truenas-apps#trialyard"><img src="https://raw.githubusercontent.com/junkerderprovinz/trialyard/main/.github/assets/download-buttons/buttons.svg?v=07f8d032ef98#svgView(viewBox(3632.918,-20.153,888.064,285.606))" alt="Install on TrueNAS with a ready-made YAML file" width="168.773" height="54.278"></a>
+  <a href="#synology"><img src="https://raw.githubusercontent.com/junkerderprovinz/trialyard/main/.github/assets/download-buttons/buttons.svg?v=07f8d032ef98#svgView(viewBox(4546.918,-20.153,888.064,285.606))" alt="Run it on a Synology NAS" width="168.773" height="54.278"></a>
+  <a href="#qnap"><img src="https://raw.githubusercontent.com/junkerderprovinz/trialyard/main/.github/assets/download-buttons/buttons.svg?v=07f8d032ef98#svgView(viewBox(5460.918,-20.153,888.064,285.606))" alt="Run it on a QNAP NAS" width="168.773" height="54.278"></a>
+  <a href="#ugreen"><img src="https://raw.githubusercontent.com/junkerderprovinz/trialyard/main/.github/assets/download-buttons/buttons.svg?v=07f8d032ef98#svgView(viewBox(6374.918,-20.153,888.064,285.606))" alt="Run it on a UGREEN NAS" width="168.773" height="54.278"></a>
+  <br>
+  <a href="https://github.com/junkerderprovinz/trialyard/releases/latest/download/docker-compose.yml"><img src="https://raw.githubusercontent.com/junkerderprovinz/trialyard/main/.github/assets/download-buttons/buttons.svg?v=07f8d032ef98#svgView(viewBox(7288.918,-20.153,888.064,285.606))" alt="Download the docker-compose file" width="168.773" height="54.278"></a>
+  <a href="https://github.com/junkerderprovinz/trialyard/archive/refs/heads/main.zip"><img src="https://raw.githubusercontent.com/junkerderprovinz/trialyard/main/.github/assets/download-buttons/buttons.svg?v=07f8d032ef98#svgView(viewBox(8202.918,-20.153,888.064,285.606))" alt="Download the source archive" width="168.773" height="54.278"></a>
 </p>
 <!-- /download-buttons -->
 
@@ -61,9 +71,9 @@ If it has earned a place on your server or computer, toss a coin to your knight:
 
 <!-- give-buttons: written by scripts/gen_download_buttons.py -->
 <p align="center">
-  <a href="https://buymeacoffee.com/junkerderprovinz"><img src="https://raw.githubusercontent.com/junkerderprovinz/trialyard/main/.github/assets/download-buttons/buttons.svg?v=0055f9ed228e#svgView(viewBox(1804.918,-20.153,888.064,285.606))" alt="Buy me a coffee" width="168.773" height="54.278"></a>
-  <a href="https://www.paypal.com/donate/?hosted_button_id=76FVV52TKXTUS"><img src="https://raw.githubusercontent.com/junkerderprovinz/trialyard/main/.github/assets/download-buttons/buttons.svg?v=0055f9ed228e#svgView(viewBox(2718.918,-20.153,888.064,285.606))" alt="PayPal" width="168.773" height="54.278"></a>
-  <a href="https://junkerderprovinz.github.io/junkerderprovinz/"><img src="https://raw.githubusercontent.com/junkerderprovinz/trialyard/main/.github/assets/download-buttons/buttons.svg?v=0055f9ed228e#svgView(viewBox(3632.918,-20.153,888.064,285.606))" alt="Donate with crypto" width="168.773" height="54.278"></a>
+  <a href="https://buymeacoffee.com/junkerderprovinz"><img src="https://raw.githubusercontent.com/junkerderprovinz/trialyard/main/.github/assets/download-buttons/buttons.svg?v=07f8d032ef98#svgView(viewBox(9116.918,-20.153,888.064,285.606))" alt="Buy me a coffee" width="168.773" height="54.278"></a>
+  <a href="https://www.paypal.com/donate/?hosted_button_id=76FVV52TKXTUS"><img src="https://raw.githubusercontent.com/junkerderprovinz/trialyard/main/.github/assets/download-buttons/buttons.svg?v=07f8d032ef98#svgView(viewBox(10030.918,-20.153,888.064,285.606))" alt="PayPal" width="168.773" height="54.278"></a>
+  <a href="https://junkerderprovinz.github.io/junkerderprovinz/"><img src="https://raw.githubusercontent.com/junkerderprovinz/trialyard/main/.github/assets/download-buttons/buttons.svg?v=07f8d032ef98#svgView(viewBox(10944.918,-20.153,888.064,285.606))" alt="Donate with crypto" width="168.773" height="54.278"></a>
 </p>
 <!-- /give-buttons -->
 
@@ -142,6 +152,36 @@ docker network create trialyard-egress
 The log then says `previews reach the internet through eth1`.
 
 To check an image before it ships, `bash scripts/smoke-test.sh <image>` starts it on a Docker host and runs a preview through the gate, the page and the reaper.
+
+### Other Docker hosts
+
+The [compose file](docker-compose.yml) runs TrialYard on any Linux server with Docker. Put it in a folder of its own and start it with `docker compose up -d`. The `config` folder is created next to it. Check two lines first: without an NVIDIA card, drop the `runtime` line and the two `NVIDIA_` variables, and with fewer than six cores, set `cpus` under `deploy` to the number you have, since Docker refuses a higher limit.
+
+- **Synology:** see [Synology](#synology) below.
+- **QNAP:** see [QNAP](#qnap) below.
+- **UGREEN:** see [UGREEN](#ugreen) below.
+- **MOS:** install TrialYard from the [MOS Hub](https://mos-official.net/apps.html?search=TrialYard).
+- **TrueNAS:** paste the [ready-made file](https://github.com/junkerderprovinz/truenas-apps#trialyard) under Apps, Discover Apps, Install via YAML.
+- **ZimaOS and CasaOS:** add the [community store](https://github.com/junkerderprovinz/zimaos-apps#install) and install TrialYard from it.
+- **umbrelOS:** add the [community app store](https://github.com/junkerderprovinz/umbrel-apps#install) and install TrialYard from it.
+
+The store versions come without the GPU and the CPU limit, so they start as they are.
+
+### Synology
+
+In Container Manager (DSM 7.2 or newer), open **Project** and click **Create**. Pick a folder for TrialYard and upload the [compose file](docker-compose.yml). Container Manager does not create missing folders, so create `config` inside that folder in File Station first.
+
+### QNAP
+
+In Container Station, open **Applications** and click **Create**. Paste the [compose file](docker-compose.yml) and point `./config` at a share, for example `/share/Container/trialyard`.
+
+### UGREEN
+
+In the Docker app of UGOS Pro, open **Project** and click **Create**. Pick a folder for TrialYard and paste the [compose file](docker-compose.yml).
+
+Set `PUID` and `PGID` to your own user's IDs, so the files in `config` stay yours and you can still open them over the network. `id` over SSH shows them, and the first user on a Synology is usually 1026 in group 100.
+
+<sub>The Synology logo is a trademark of Synology Inc. and the QNAP logo a trademark of QNAP Systems, Inc., both registered in Taiwan and other regions.</sub>
 
 <br>
 
