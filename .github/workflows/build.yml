@@ -197,7 +197,11 @@ jobs:
         if: github.ref_type == 'tag'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release upload "${{ github.ref_name }}" docker-compose.yml --clobber
+        run: |
+          tag="${{ github.ref_name }}"
+          gh release view "$tag" >/dev/null 2>&1 ||
+            gh release create "$tag" --title "$tag" --notes-file ".github/release-notes/$tag.md"
+          gh release upload "$tag" docker-compose.yml --clobber
 
       - name: Say where it went
         if: github.event_name != 'pull_request'
