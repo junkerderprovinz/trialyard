@@ -160,10 +160,10 @@ RUN dockerd --version && docker buildx version && docker compose version
 ARG TRAEFIK_VERSION=3.8.0
 RUN set -eux; \
     arch="$(dpkg --print-architecture)"; \
-    tarball="traefik_${TRAEFIK_VERSION}_linux_${arch}.tar.gz"; \
-    url="https://github.com/traefik/traefik/releases/download/${TRAEFIK_VERSION}"; \
+    tarball="traefik_v${TRAEFIK_VERSION}_linux_${arch}.tar.gz"; \
+    url="https://github.com/traefik/traefik/releases/download/v${TRAEFIK_VERSION}"; \
     curl -fsSL -o "/tmp/${tarball}" "${url}/${tarball}"; \
-    curl -fsSL "${url}/traefik_${TRAEFIK_VERSION}_checksums.txt" | grep " ${tarball}\$" > /tmp/traefik.sha256; \
+    curl -fsSL "${url}/traefik_v${TRAEFIK_VERSION}_checksums.txt" | grep " ${tarball}\$" > /tmp/traefik.sha256; \
     (cd /tmp && sha256sum -c traefik.sha256); \
     tar -C /usr/local/bin -xzf "/tmp/${tarball}" traefik; \
     rm -f "/tmp/${tarball}" /tmp/traefik.sha256; \
