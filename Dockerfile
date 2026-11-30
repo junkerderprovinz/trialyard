@@ -157,7 +157,7 @@ RUN set -eux; \
 RUN dockerd --version && docker buildx version && docker compose version
 
 # renovate: datasource=github-releases depName=traefik/traefik
-ARG TRAEFIK_VERSION=v3.7.20
+ARG TRAEFIK_VERSION=3.8.0
 RUN set -eux; \
     arch="$(dpkg --print-architecture)"; \
     tarball="traefik_${TRAEFIK_VERSION}_linux_${arch}.tar.gz"; \
