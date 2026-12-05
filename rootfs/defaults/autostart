@@ -1,5 +1,5 @@
 #!/bin/sh
-# openbox runs this with /bin/sh (dash), so no bashisms.
+# The Selkies window manager runs this with /bin/sh (dash), so no bashisms.
 #
 # TrialYard launches no app. This sets the background and theme, pins the XDG
 # dirs to the persistent /config volume for every PUID and PGID, and leaves an
@@ -19,22 +19,30 @@ export GTK_THEME="${GTK_THEME:-Adwaita:dark}"
 export GDK_BACKEND="${GDK_BACKEND:-x11}"
 
 # The wallpaper carries a small "right-click for apps" hint, since an empty
-# desktop with no taskbar looks broken to anyone who does not know openbox's
-# menu. A flat xsetroot fill stands in when feh or the wallpaper is missing.
+# desktop with no taskbar looks broken to anyone who does not know the window
+# manager's menu. A flat xsetroot fill stands in when feh or the wallpaper is
+# missing.
 #
 # --bg-max rather than --bg-fill: Selkies resizes the desktop to the browser
 # window, so the ratio never matches the image, and --bg-fill then repeats the
 # leftover and shows the hint twice. --bg-max fits the whole image and fills
 # the rest with --image-bg in the same colour as the fallback.
-xsetroot -solid '#161616' 2>/dev/null || true
-if command -v feh >/dev/null 2>&1 && [ -f /usr/local/share/trialyard-wallpaper.png ]; then
-    feh --no-fehbg --bg-max --image-bg '#161616' \
-        /usr/local/share/trialyard-wallpaper.png 2>/dev/null || true
-else
+draw_wallpaper() {
     xsetroot -solid '#161616' 2>/dev/null || true
-fi
+    if command -v feh >/dev/null 2>&1 && [ -f /usr/local/share/trialyard-wallpaper.png ]; then
+        feh --no-fehbg --bg-max --image-bg '#161616' \
+            /usr/local/share/trialyard-wallpaper.png 2>/dev/null || true
+    fi
+}
+draw_wallpaper
 
-# The Selkies base starts Xvfb without a keymap, and Shift does not resolve for
+# feh paints for the screen size of the moment, and a smaller browser window
+# would crop the hint off the bottom, so the wallpaper is painted again after
+# every resize.
+xev -root -event randr 2>/dev/null | grep --line-buffered '^RRScreenChangeNotify' |
+    while read -r _; do draw_wallpaper; done &
+
+# Selkies starts its X server without a keymap, and Shift does not resolve for
 # pasted text until one is bound.
 if setxkbmap_out=$(setxkbmap -display "${DISPLAY:-:1}" -layout "${KEYBOARD_LAYOUT:-us}" 2>&1); then
     echo "[trialyard-autostart] keymap: layout=${KEYBOARD_LAYOUT:-us} bound OK" >&2

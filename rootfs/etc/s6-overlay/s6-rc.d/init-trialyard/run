@@ -1,9 +1,8 @@
 #!/usr/bin/with-contenv bash
 # shellcheck shell=bash
-# Runs after init-selkies-config, which seeds openbox's autostart and menu.xml
-# from /defaults on first boot only. The autostart is copied again on every
-# start so an image update reaches it; menu.xml stays first-boot-only so hand
-# edits survive.
+# Runs after init-selkies-config, which seeds the autostart from /defaults on
+# first boot only. It is copied again on every start so an image update reaches
+# it. On X11 the Selkies window manager reads it from the openbox folder.
 set -e
 
 log() { echo "[init-trialyard] $*"; }
@@ -19,7 +18,22 @@ cp -af /defaults/autostart "${CONFIG_HOME}/openbox/autostart"
 chmod 0755 "${CONFIG_HOME}/openbox/autostart"
 log "autostart synced from /defaults/autostart"
 
-chown -R "${PUID:-99}:${PGID:-100}" \
+# Earlier images copied their openbox menu into /config on first boot, and its
+# Reconfigure and Restart entries do nothing under the Selkies window manager.
+# init-selkies-config restores menu.xml from menu.xml.bak, so both go when
+# they are an untouched copy.
+for menu in "${CONFIG_HOME}/openbox/menu.xml" "${CONFIG_HOME}/openbox/menu.xml.bak"; do
+    case "$(md5sum "${menu}" 2>/dev/null | cut -d' ' -f1)" in
+        bb92b89e790b6f7aefa1ec7deadd739c|66eee5d75152fce2302eb17f9d1157bc)
+            rm -f "${menu}"
+            log "removed the old openbox menu ${menu}"
+            ;;
+    esac
+done
+
+# The session runs as abc, which init-adduser has already moved to PUID and
+# PGID, and its PulseAudio cannot start without /config/.config/pulse.
+chown -R abc:abc \
     "${CONFIG_HOME}" "/config/.local" "/config/.cache" \
     "/config/npm-global" "/config/go" 2>/dev/null || true
 

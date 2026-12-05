@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<!-- TrialYard's openbox right-click menu. The base image's init-selkies-config
-     copies it to /config/.config/openbox/menu.xml only when none exists, so a
-     change here reaches a fresh /config and an existing menu keeps its edits. -->
+<!-- TrialYard's right-click menu. init-selkies-config copies it to
+     /etc/xdg/openbox/menu.xml on every start, and the Selkies window manager
+     shows its entries above its own. -->
 
 <openbox_menu xmlns="http://openbox.org/"
         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
@@ -18,13 +18,6 @@
   </item>
   <item label="Google Chrome">
     <action name="Execute"><execute>/usr/local/bin/chrome-launch</execute></action>
-  </item>
-  <separator />
-  <item label="Reconfigure">
-    <action name="Reconfigure" />
-  </item>
-  <item label="Restart">
-    <action name="Restart" />
   </item>
 </menu>
 

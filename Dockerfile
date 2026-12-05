@@ -13,7 +13,7 @@
 # The flavor is pinned to ubunturesolute, the one krusader, jdownloader and
 # handbrake ship, and to a digest, because a builder that already holds an older
 # ubunturesolute would otherwise keep using it.
-ARG BASE_TAG=ubunturesolute@sha256:d4ae325a438128738bfb058ef4f8e9b08ff11233e450944c40c6de23d317b7c7
+ARG BASE_TAG=ubunturesolute@sha256:0875db2b19baa803ea53826a3d30ea34787b410ba21e8734a0de4467b697aa1f
 # The test bank's page and CLI are built apart and only the binary reaches the
 # image, so neither Node's build tree nor Go's module cache ends up in it.
 FROM --platform=$BUILDPLATFORM node:24.23.0-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f AS testbank-web
@@ -42,11 +42,18 @@ LABEL org.opencontainers.image.vendor="junkerderprovinz"
 # sidebar; this base needs both.
 #
 # The Selkies server enables basic auth by default and will not start without a
-# password. With SELKIES_ENABLE_BASIC_AUTH=false there is no login unless
-# CUSTOM_USER and PASSWORD are set, which nginx then enforces.
+# password. With SELKIES_ENABLE_BASIC_AUTH=false there is no login until
+# PASSWORD is set, and Selkies then asks for it.
+#
+# The desktop is the right-click menu over the wallpaper, so the switch to the
+# Selkies desktop shell leaves the window manager's menus. SELKIES_APP_LOGS
+# keeps the autostart's output in the container log, where the base would
+# discard it.
 ENV TITLE="TrialYard" \
     SELKIES_UI_TITLE="TrialYard" \
-    SELKIES_ENABLE_BASIC_AUTH="false"
+    SELKIES_ENABLE_BASIC_AUTH="false" \
+    SELKIES_SESSION_SWITCH="false" \
+    SELKIES_APP_LOGS="true"
 
 RUN set -eux; \
     apt-get update; \
@@ -140,21 +147,24 @@ RUN set -eux; \
     apt-get clean; \
     rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
 
-# openbox-xdg-autostart logs "requires PyXDG to be installed" on every boot
-# without it. A layer of its own at the end keeps the expensive layers above
-# cached.
-RUN set -eux; \
-    apt-get update; \
-    DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends python3-xdg; \
-    apt-get clean; \
-    rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
-
 # The test bank: a Docker engine of its own for the previews sessions start,
 # Traefik as the gate in front of them, and the testbank CLI with the reaper
-# and the page. It only starts with --privileged. The engine itself comes with
-# the base, which uses it for a Docker-in-Docker mode of its own. The build
-# fails here if the base ever drops it.
-RUN dockerd --version && docker buildx version && docker compose version
+# and the page. It only starts with --privileged. The engine comes from
+# Docker's apt repo, since the base downloads one only at start and only for
+# its own Docker-in-Docker mode.
+RUN set -eux; \
+    install -d -m 0755 /etc/apt/keyrings; \
+    curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc; \
+    echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu $(. /etc/os-release && echo "${VERSION_CODENAME}") stable" \
+        > /etc/apt/sources.list.d/docker.list; \
+    apt-get update; \
+    DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+        docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin; \
+    apt-get clean; \
+    rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*; \
+    dockerd --version; \
+    docker buildx version; \
+    docker compose version
 
 # renovate: datasource=github-releases depName=traefik/traefik
 ARG TRAEFIK_VERSION=3.8.0
@@ -175,22 +185,15 @@ COPY --from=testbank /out/testbank /usr/local/bin/testbank
 
 # Previews answer at <name>.${TESTBANK_DOMAIN}. A local run reaches
 # *.localhost without any DNS, the Unraid template sets the real domain.
-# START_DOCKER=false keeps the base's own engine off: it would keep its data
-# outside /config and fight the bank's engine for the socket. s6 gets the time
-# dockerd needs to stop the previews before it is killed.
+# START_DOCKER=false keeps the base's Docker-in-Docker service off: it would
+# fetch an engine of its own, keep its data outside /config and fight the
+# bank's engine for the socket. s6 gets the time dockerd needs to stop the
+# previews before it is killed.
 ENV START_DOCKER="false" \
     TESTBANK_DOMAIN="test.localhost" \
     TESTBANK_MAX_AGE="48h" \
     TESTBANK_UI_PORT="8080" \
     S6_SERVICES_GRACETIME="8000"
-
-# The base serves the web client without a cache header, so browsers keep the
-# page for days and show a black "connecting" screen while the container is
-# stopped. no-cache makes every load ask the container first.
-RUN set -eux; \
-    conf=/defaults/default.conf; \
-    grep -q 'location SUBFOLDER {' "$conf"; \
-    sed -i 's|^\( *\)location SUBFOLDER {|&\n\1  add_header Cache-Control "no-cache" always;|' "$conf"
 
 COPY rootfs/ /
 
@@ -208,12 +211,11 @@ RUN chmod +x \
     /usr/local/bin/chrome-launch \
     /etc/s6-overlay/s6-rc.d/init-trialyard/run \
     /etc/s6-overlay/s6-rc.d/svc-trialyard-ready/run     /etc/s6-overlay/s6-rc.d/init-testbank/run     /etc/s6-overlay/s6-rc.d/svc-dockerd/run     /etc/s6-overlay/s6-rc.d/svc-testbank-gate/run     /etc/s6-overlay/s6-rc.d/svc-testbank-reaper/run     /etc/s6-overlay/s6-rc.d/svc-testbank-ui/run \
-    /defaults/autostart \
-    /defaults/startwm.sh
+    /defaults/autostart
 
-# init-nginx copies /usr/share/selkies/www/icon.png to favicon.ico and icon.png
-# on every start and builds the PWA manifest around ${TITLE}. The build fails if
-# the base moves that path.
+# init-selkies-config hands /usr/share/selkies/www/icon.png to Selkies as the
+# web client's icon on every start and builds the PWA manifest around ${TITLE}.
+# The build fails if the base moves that path.
 COPY assets/icon.png /usr/local/share/trialyard-icon.png
 RUN set -eux; \
     dst=/usr/share/selkies/www/icon.png; \
