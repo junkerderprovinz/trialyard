@@ -167,7 +167,7 @@ RUN set -eux; \
     docker compose version
 
 # renovate: datasource=github-releases depName=traefik/traefik
-ARG TRAEFIK_VERSION=3.8.0
+ARG TRAEFIK_VERSION=3.8.1
 # GitHub's release downloads sometimes answer 618, which curl retries only
 # with --retry-all-errors.
 RUN set -eux; \
