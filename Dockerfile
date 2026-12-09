@@ -23,7 +23,7 @@ RUN npm ci --no-audit --no-fund
 COPY testbank/web/ ./
 RUN npm run build
 
-FROM --platform=$BUILDPLATFORM golang:1.27@sha256:6c84d962396dfb090cedb41e7ec9e9f979888641bb159a317a2bcb11c4f99bd5 AS testbank
+FROM --platform=$BUILDPLATFORM golang:1.27@sha256:a9a48511c94092783cd3f8021dc1588e1a8c38c7a1a1365dc14014785c9da7bc AS testbank
 ARG TARGETOS TARGETARCH
 WORKDIR /src
 COPY testbank/ ./
