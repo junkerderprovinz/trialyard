@@ -16,7 +16,7 @@
 ARG BASE_TAG=ubunturesolute@sha256:55a97fdb00719e138039ccf77d7798cf7484666fc368c00d673869ee4f3109a0
 # The test bank's page and CLI are built apart and only the binary reaches the
 # image, so neither Node's build tree nor Go's module cache ends up in it.
-FROM --platform=$BUILDPLATFORM node:24.23.0-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f AS testbank-web
+FROM --platform=$BUILDPLATFORM node:24.24.0-slim@sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2eebbaee2ff7d27b8 AS testbank-web
 WORKDIR /src/web
 COPY testbank/web/package.json testbank/web/package-lock.json ./
 RUN npm ci --no-audit --no-fund
