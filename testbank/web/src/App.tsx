@@ -5,6 +5,7 @@ import {
 } from '@glimstone/react'
 import { addToast, pauseToast, removeToast, resumeToast, type ToastEntry, type ToastSeverity } from '@glimstone/core'
 import { act, duration, fetchBank, type Action, type Bank, type Preview } from './api'
+import { EmptyArt } from './emptyArt'
 
 const POLL_MS = 5000
 // Button passes these on to its link, so a preview opens beside the bank.
@@ -131,11 +132,7 @@ export function App() {
       {bank && (
         <Card title="Previews" hint={`Everything in TrialYard's own engine, newest first. Kept previews stay past the ${lifetime}.`}>
           {bank.previews.length === 0 ? (
-            <EmptyState
-              nested
-              title="No previews yet"
-              hint="Start one from the server with docker exec TrialYard testbank run <name> <image> [port]."
-            />
+            <EmptyState nested glyph={<EmptyArt kind="previews" />} title="No previews yet" />
           ) : (
             <div className="bank-rows">
               {bank.previews.map((p) => {
@@ -179,7 +176,7 @@ export function App() {
       {bank && (
         <Card title="Log" hint="The last lines of /config/testbank.log">
           {bank.log.length === 0
-            ? <p className="bank-quiet">Nothing logged yet.</p>
+            ? <EmptyState nested glyph={<EmptyArt kind="log" />} title="Nothing logged yet" />
             : <pre className="bank-log">{bank.log.join('\n')}</pre>}
         </Card>
       )}

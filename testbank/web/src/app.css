@@ -24,6 +24,5 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
-.bank-quiet { margin: 0; color: var(--carbon-text-muted); }
 .bank, .bank * { user-select: text; }
 .bank button, .bank a.glim-btn { user-select: none; }
