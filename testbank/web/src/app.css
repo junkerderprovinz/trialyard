@@ -26,3 +26,5 @@
 }
 .bank, .bank * { user-select: text; }
 .bank button, .bank a.glim-btn { user-select: none; }
+/* GlimStone 5.1.2 draws the empty state's glyph slot as a small tile, which a picture would spill out of and over the title. */
+.glim-empty-glyph:has(.glim-empty-art) { width: auto; height: auto; background: none; }
