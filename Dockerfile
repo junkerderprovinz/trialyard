@@ -13,17 +13,17 @@
 # The flavor is pinned to ubunturesolute, the one krusader, jdownloader and
 # handbrake ship, and to a digest, because a builder that already holds an older
 # ubunturesolute would otherwise keep using it.
-ARG BASE_TAG=ubunturesolute@sha256:0875db2b19baa803ea53826a3d30ea34787b410ba21e8734a0de4467b697aa1f
+ARG BASE_TAG=ubunturesolute@sha256:55a97fdb00719e138039ccf77d7798cf7484666fc368c00d673869ee4f3109a0
 # The test bank's page and CLI are built apart and only the binary reaches the
 # image, so neither Node's build tree nor Go's module cache ends up in it.
-FROM --platform=$BUILDPLATFORM node:24.23.0-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f AS testbank-web
+FROM --platform=$BUILDPLATFORM node:24.24.0-slim@sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2eebbaee2ff7d27b8 AS testbank-web
 WORKDIR /src/web
 COPY testbank/web/package.json testbank/web/package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY testbank/web/ ./
 RUN npm run build
 
-FROM --platform=$BUILDPLATFORM golang:1.27@sha256:a9a48511c94092783cd3f8021dc1588e1a8c38c7a1a1365dc14014785c9da7bc AS testbank
+FROM --platform=$BUILDPLATFORM golang:1.27@sha256:69a66737734b5ce5a8fd0d5f4a6f2cfa052d4c5771d9617947b0603680551deb AS testbank
 ARG TARGETOS TARGETARCH
 WORKDIR /src
 COPY testbank/ ./
@@ -167,7 +167,7 @@ RUN set -eux; \
     docker compose version
 
 # renovate: datasource=github-releases depName=traefik/traefik
-ARG TRAEFIK_VERSION=3.8.1
+ARG TRAEFIK_VERSION=3.8.2
 # GitHub's release downloads sometimes answer 618, which curl retries only
 # with --retry-all-errors.
 RUN set -eux; \
