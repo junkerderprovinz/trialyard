@@ -9,10 +9,9 @@
   <a href="https://github.com/junkerderprovinz/trialyard/actions/workflows/build.yml"><img src="https://img.shields.io/github/actions/workflow/status/junkerderprovinz/trialyard/build.yml?branch=main&label=Build&style=for-the-badge&logo=githubactions&logoColor=white" alt="Build" height="36"></a>&nbsp;
   <a href="https://github.com/selkies-project/selkies"><img src="https://img.shields.io/badge/Selkies-2.0-393939?style=for-the-badge" alt="Selkies" height="36"></a>&nbsp;
   <a href="https://www.nvidia.com"><img src="https://img.shields.io/badge/GPU-NVIDIA-76b900?style=for-the-badge&logo=nvidia&logoColor=white" alt="NVIDIA GPU" height="36"></a>&nbsp;
+  <a href="https://github.com/junkerderprovinz/trialyard/releases/latest"><img src="https://img.shields.io/github/v/release/junkerderprovinz/trialyard?style=for-the-badge&logo=github&logoColor=white&label=Release" alt="Release" height="36"></a>&nbsp;
   <a href="https://www.python.org"><img src="https://img.shields.io/badge/Language-Python-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python" height="36"></a>&nbsp;
   <a href="https://react.dev"><img src="https://img.shields.io/badge/Framework-React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB" alt="React" height="36"></a>&nbsp;
-  <a href="https://ca.unraid.net/apps/trialyard-1nbc62p093dyi5"><img src="https://img.shields.io/badge/Unraid-Template-f15a2c?style=for-the-badge&logo=unraid&logoColor=white" alt="Unraid Template" height="36"></a>&nbsp;
-  <a href="https://github.com/junkerderprovinz/trialyard/releases/latest"><img src="https://img.shields.io/github/v/release/junkerderprovinz/trialyard?style=for-the-badge&logo=github&logoColor=white&label=Release" alt="Release" height="36"></a>&nbsp;
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-AGPL--3.0-blue?style=for-the-badge&logo=gnu&logoColor=white" alt="License: AGPL-3.0" height="36"></a>
 </p>
 
