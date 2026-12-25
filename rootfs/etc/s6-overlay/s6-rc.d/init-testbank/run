@@ -33,11 +33,18 @@ esac
 if [[ -f /sys/fs/cgroup/cgroup.controllers ]]; then
     if [[ "$(cat /proc/1/cgroup)" == "0::/" ]]; then
         mkdir -p /sys/fs/cgroup/init
-        xargs -rn1 < /sys/fs/cgroup/cgroup.procs > /sys/fs/cgroup/init/cgroup.procs 2>/dev/null || :
-        if ! sed -e 's/ / +/g' -e 's/^/+/' < /sys/fs/cgroup/cgroup.controllers \
-            > /sys/fs/cgroup/cgroup.subtree_control; then
-            log "WARNING: could not hand the cgroup controllers on, so previews may run without limits"
-        fi
+        # A process the desktop starts in between lands in the root group again.
+        handed_on=""
+        for _ in {1..20}; do
+            xargs -rn1 < /sys/fs/cgroup/cgroup.procs > /sys/fs/cgroup/init/cgroup.procs 2>/dev/null || :
+            if sed -e 's/ / +/g' -e 's/^/+/' < /sys/fs/cgroup/cgroup.controllers \
+                2>/dev/null > /sys/fs/cgroup/cgroup.subtree_control; then
+                handed_on=1
+                break
+            fi
+            sleep 0.2
+        done
+        [[ -n "${handed_on}" ]] || log "WARNING: could not hand the cgroup controllers on, so previews may run without limits"
     else
         log "WARNING: this container shares the host's cgroup namespace; start it with --cgroupns=private for the test bank"
         exit 0
