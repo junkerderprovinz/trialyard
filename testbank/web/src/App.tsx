@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
-  Badge, Button, Card, EmptyState, IconTrash, ListRow, ToastViewport,
-  UnavailableNotice, useConfirm,
+  Badge, Button, Card, ConfirmButton, EmptyState, IconTrash, ListRow, ToastViewport,
+  UnavailableNotice,
 } from '@glimstone/react'
 import { addToast, pauseToast, removeToast, resumeToast, type ToastEntry, type ToastSeverity } from '@glimstone/core'
 import { act, duration, fetchBank, type Action, type Bank, type Preview } from './api'
@@ -65,7 +65,6 @@ export function App() {
   const [skew, setSkew] = useState(0)
   const [, tick] = useState(0)
   const { show, viewport } = useToasts()
-  const { confirm, confirmDialog } = useConfirm({ title: 'Confirm', cancel: 'Cancel', confirm: 'Remove' })
 
   const load = useCallback(async () => {
     try {
@@ -86,12 +85,6 @@ export function App() {
   }, [load])
 
   async function run(p: Preview, action: Action) {
-    if (action === 'remove') {
-      const ok = await confirm(`Remove ${p.name}? Its container and anonymous volumes go with it.`, {
-        confirmLabel: 'Remove', confirmGlyph: <IconTrash />,
-      })
-      if (!ok) return
-    }
     setBusy(`${p.name}:${action}`)
     try {
       await act(p.name, action)
@@ -163,7 +156,10 @@ export function App() {
                         <Button label="Keep" labelKey={null} busy={isBusy('keep')} title="Spare it from the reaper" onClick={() => run(p, 'keep')} />
                       )}
                       <Button label="Restart" labelKey={null} busy={isBusy('restart')} onClick={() => run(p, 'restart')} />
-                      <Button label="Remove" labelKey={null} tone="danger" glyph={<IconTrash />} busy={isBusy('remove')} onClick={() => run(p, 'remove')} />
+                      <ConfirmButton
+                        label="Remove" labelKey={null} verb="remove" glyph={<IconTrash />} busy={isBusy('remove')}
+                        title="Its container and anonymous volumes go with it" onConfirm={() => run(p, 'remove')}
+                      />
                     </>}
                   />
                 )
@@ -181,7 +177,6 @@ export function App() {
         </Card>
       )}
 
-      {confirmDialog}
       {viewport}
     </main>
   )
