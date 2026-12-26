@@ -82,13 +82,11 @@ If it has earned a place on your server or computer, toss a coin to your knight:
 
 <p><a id="3-what-it-looks-like" href="#3-what-it-looks-like"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/sections/3-what-it-looks-like-dark.svg"><img src=".github/assets/sections/3-what-it-looks-like.svg" alt="3. What it looks like" width="100%"></picture></a></p>
 
-<p align="center">
-  <img src=".github/assets/screenshots/desktop.png" alt="Google Chrome on the TrialYard desktop, in a browser tab" width="100%">
-</p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/junkerderprovinz/trialyard/main/.github/assets/screenshots/desktop.png"><img src="https://raw.githubusercontent.com/junkerderprovinz/trialyard/main/.github/assets/screenshots/desktop-light.png" alt="The TrialYard desktop with the test bank page in Google Chrome and a terminal that has just started a preview" width="100%"></picture></p>
 
-<p align="center">
-  <sub>Chrome running on the desktop, seen through a browser tab. The desktop is the thing in the tab, and the browser inside it is real.</sub>
-</p>
+### Your trial yard, in a browser tab
+
+Chrome and the terminal run on the desktop itself. One command starts a preview, and the test bank page shows how long each one has left.
 
 <br>
 
