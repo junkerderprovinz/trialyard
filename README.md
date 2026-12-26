@@ -114,10 +114,10 @@ Then open `https://<this-host>:3001/` for the desktop and accept the self-signed
 
 On Unraid, install TrialYard from [Community Applications](https://ca.unraid.net/apps?q=trialyard). Keep `/config` on a pool path and Privileged on, since the test bank needs both. The gate answers on port 8081 there, because Unraid's own web interface holds port 80.
 
-The image is `ghcr.io/junkerderprovinz/trialyard:latest`. To build it yourself:
+The image is `junkerderprovinz/trialyard:latest`. To build it yourself:
 
 ```sh
-docker build -t ghcr.io/junkerderprovinz/trialyard:latest .
+docker build -t junkerderprovinz/trialyard:latest .
 ```
 
 **The test bank.** It needs the container privileged, which the template and the compose file already set, and `/config` on a pool path such as `/mnt/cache/appdata/trialyard`, because Docker cannot use overlay2 on `/mnt/user`. A wildcard host for `*.test.bottich.lol` in Nginx Proxy Manager forwards to TrialYard's port 80 and ends TLS there. A preview then takes one command on the server:
