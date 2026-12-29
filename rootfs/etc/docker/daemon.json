@@ -5,5 +5,6 @@
   "log-driver": "local",
   "log-opts": { "max-size": "10m", "max-file": "3" },
   "log-level": "warn",
+  "builder": { "gc": { "enabled": true, "defaultMaxUsedSpace": "50GB" } },
   "shutdown-timeout": 5
 }
