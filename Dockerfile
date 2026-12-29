@@ -13,7 +13,7 @@
 # The flavor is pinned to ubunturesolute, the one krusader, jdownloader and
 # handbrake ship, and to a digest, because a builder that already holds an older
 # ubunturesolute would otherwise keep using it.
-ARG BASE_TAG=ubunturesolute@sha256:bf73ae8efcf5c6810523875b7cd81903951beb474ee8b6c19bf48b0b95a17353
+ARG BASE_TAG=ubunturesolute@sha256:a191469985344bfd3fc74b18a0bc7b5cf70586a60fae1f39196b5dcf76d69b93
 # The test bank's page and CLI are built apart and only the binary reaches the
 # image, so neither Node's build tree nor Go's module cache ends up in it.
 FROM --platform=$BUILDPLATFORM node:24.24.0-slim@sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202 AS testbank-web
